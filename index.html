@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Alex Brain — Enterprise GTM Leader across Northern Europe. Interactive executive CV, new-logo deal playbooks, career timeline, and leadership dossier." />
+  <meta name="theme-color" content="#0F172A" media="(prefers-color-scheme: dark)" />
+  <meta name="theme-color" content="#F6F7F9" media="(prefers-color-scheme: light)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Alex Brain" />
+  <title>Alex Brain — Enterprise GTM Leader</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icons/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/styles.css" />
+  <script>
+    // Apply saved or preferred theme before first paint to prevent flash
+    (function () {
+      try {
+        var saved = localStorage.getItem('ab_cv_theme');
+        var theme = saved || (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Desktop Side Rail -->
+    <aside class="side-rail" aria-label="Primary navigation">
+      <div class="rail-profile" data-action="go-overview" role="button" tabindex="0">
+        <img src="./assets/img/headshot.jpg" alt="Alex Brain" class="rail-avatar" />
+        <div class="rail-identity">
+          <div class="rail-name">Alex Brain</div>
+          <div class="rail-role">RVP · Sweden &amp; Norway</div>
+        </div>
+      </div>
+
+      <div class="rail-status">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>Open to AI GTM roles</span>
+      </div>
+
+      <nav class="rail-nav" id="rail-nav"></nav>
+
+      <div class="rail-footer">
+        <button type="button" class="btn btn-primary btn-block" data-action="open-contact">
+          <span class="btn-icon" data-icon="send"></span>
+          <span>Contact &amp; Export</span>
+        </button>
+
+        <div class="rail-utilities">
+          <button type="button" class="utility-btn" data-action="toggle-theme" aria-label="Toggle light and dark theme">
+            <span class="utility-icon" id="rail-theme-icon"></span>
+            <span id="rail-theme-label">Dark mode</span>
+          </button>
+          <button type="button" class="utility-btn hidden" id="rail-install-btn" data-action="install-pwa">
+            <span class="utility-icon" data-icon="download"></span>
+            <span>Install app</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main App Surface -->
+    <div class="app-main">
+      <!-- Sticky Top App Bar -->
+      <header class="app-header">
+        <div class="header-left">
+          <button type="button" class="mobile-brand" data-action="go-overview" aria-label="Go to Overview">
+            <img src="./assets/img/headshot.jpg" alt="Alex Brain" class="mobile-avatar" />
+          </button>
+          <div class="header-titles">
+            <h1 class="header-title" id="header-title">Overview</h1>
+            <p class="header-subtitle" id="header-subtitle">Enterprise GTM Leader · Northern Europe</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="icon-btn hidden" id="header-install-btn" data-action="install-pwa" title="Install App" aria-label="Install App">
+            <span data-icon="download"></span>
+          </button>
+          <button type="button" class="icon-btn" data-action="toggle-theme" title="Toggle theme" aria-label="Toggle light and dark mode">
+            <span id="header-theme-icon"></span>
+          </button>
+          <button type="button" class="btn btn-primary btn-sm" data-action="open-contact">
+            <span class="btn-icon" data-icon="send"></span>
+            <span class="btn-label-desktop">Contact &amp; Export</span>
+            <span class="btn-label-mobile">Contact</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Active View Container -->
+      <main id="view-root" class="view-root" tabindex="-1"></main>
+
+      <!-- Mobile Native Bottom Tab Bar -->
+      <nav class="bottom-tabs" id="bottom-tabs" aria-label="Mobile navigation"></nav>
+    </div>
+  </div>
+
+  <!-- Contact & Export Sheet (Bottom Sheet on Mobile / Modal on Desktop) -->
+  <div id="contact-sheet" class="sheet-backdrop" hidden aria-hidden="true">
+    <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <div class="sheet-person">
+          <img src="./assets/img/headshot.jpg" alt="Alex Brain" class="sheet-avatar" />
+          <div>
+            <h2 id="sheet-title" class="sheet-title">Alex Brain</h2>
+            <p class="sheet-subtitle">Stockholm, Sweden · Enterprise GTM Leader</p>
+          </div>
+        </div>
+        <button type="button" class="icon-btn" data-action="close-contact" aria-label="Close contact sheet">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+
+      <div class="sheet-body" id="contact-sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Full-Screen Photo Lightbox -->
+  <div id="lightbox" class="lightbox-backdrop" hidden aria-hidden="true">
+    <div class="lightbox-panel" role="dialog" aria-modal="true" aria-label="Photo viewer">
+      <div class="lightbox-top">
+        <span id="lightbox-counter" class="lightbox-counter">1 / 3</span>
+        <button type="button" class="icon-btn lightbox-close" data-action="close-lightbox" aria-label="Close photo viewer">
+          <span data-icon="close"></span>
+        </button>
+      </div>
+      <div class="lightbox-stage">
+        <button type="button" class="lightbox-nav prev" data-action="lightbox-prev" aria-label="Previous photo">
+          <span data-icon="chevronLeft"></span>
+        </button>
+        <figure class="lightbox-figure">
+          <img id="lightbox-img" alt="" />
+          <figcaption id="lightbox-caption"></figcaption>
+        </figure>
+        <button type="button" class="lightbox-nav next" data-action="lightbox-next" aria-label="Next photo">
+          <span data-icon="chevronRight"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dedicated Print-Only 1-Page Executive CV Layout -->
+  <section id="print-cv" class="print-cv" aria-hidden="true"></section>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>
