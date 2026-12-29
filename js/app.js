@@ -100,6 +100,7 @@
       dom.toast.hidden = true;
     }, 2600);
   }
+  window.CV_SHOW_TOAST = showToast;
 
   function copyText(text, successMsg) {
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -266,6 +267,14 @@
     }
   }
 
+  function trackCurrentDealState() {
+    if (state.tab !== 'deals' || state.dealMode !== 'explorer') return;
+    const deal = DATA.deals.find((d) => d.id === state.dealId) || DATA.deals[0];
+    if (window.CV_NOTIFY && deal) {
+      window.CV_NOTIFY.trackDeal(deal.company, state.dealStage + 1);
+    }
+  }
+
   function navigateTo(tabId, opts = {}) {
     state.tab = tabId;
     if (tabId === 'deals') {
@@ -281,6 +290,8 @@
     renderCurrentView();
     syncHash();
     dom.viewRoot.scrollTop = 0;
+    if (window.CV_NOTIFY) window.CV_NOTIFY.trackView(tabId);
+    trackCurrentDealState();
   }
 
   /* ------------------------------------------------------------------------
@@ -307,7 +318,7 @@
                 <span class="btn-icon">${ICONS.send}</span>
                 <span>Contact &amp; Export CV</span>
               </button>
-              <a class="btn btn-ghost" href="${p.linkedin}" target="_blank" rel="noopener noreferrer">
+              <a class="btn btn-ghost" href="${p.linkedin}" target="_blank" rel="noopener noreferrer" data-track-link="Clicked LinkedIn">
                 <span class="btn-icon">${ICONS.linkedin}</span>
                 <span>LinkedIn</span>
               </a>
@@ -554,6 +565,7 @@
     const deal = DATA.deals.find((d) => d.id === state.dealId) || DATA.deals[0];
     shell.innerHTML = renderPlaybookInner(deal);
     bindSwipeOnDealStage();
+    trackCurrentDealState();
   }
 
   function updateDealExplorerInPlace() {
@@ -565,6 +577,7 @@
     const deal = DATA.deals.find((d) => d.id === state.dealId) || DATA.deals[0];
     host.innerHTML = renderDealExplorerContent(deal);
     bindSwipeOnDealStage();
+    trackCurrentDealState();
   }
 
   function renderDeals() {
@@ -885,7 +898,7 @@
             </div>
             <div class="contact-row-actions">
               <button type="button" class="mini-btn" data-action="copy-email">Copy</button>
-              <a class="mini-btn mini-btn-primary" href="mailto:${p.email}">Email</a>
+              <a class="mini-btn mini-btn-primary" href="mailto:${p.email}" data-track-link="Clicked Email">Email</a>
             </div>
           </div>
 
@@ -899,7 +912,7 @@
             </div>
             <div class="contact-row-actions">
               <button type="button" class="mini-btn" data-action="copy-phone">Copy</button>
-              <a class="mini-btn mini-btn-primary" href="tel:${p.phoneRaw}">Call</a>
+              <a class="mini-btn mini-btn-primary" href="tel:${p.phoneRaw}" data-track-link="Clicked Call">Call</a>
             </div>
           </div>
 
@@ -912,7 +925,7 @@
               </div>
             </div>
             <div class="contact-row-actions">
-              <a class="mini-btn mini-btn-primary" href="${p.linkedin}" target="_blank" rel="noopener noreferrer">Open</a>
+              <a class="mini-btn mini-btn-primary" href="${p.linkedin}" target="_blank" rel="noopener noreferrer" data-track-link="Clicked LinkedIn">Open</a>
             </div>
           </div>
         </div>
@@ -1092,6 +1105,11 @@
       return;
     }
 
+    const trackedLink = target.closest('[data-track-link]');
+    if (trackedLink && window.CV_NOTIFY) {
+      window.CV_NOTIFY.trackAction(trackedLink.getAttribute('data-track-link'), true);
+    }
+
     const btn = target.closest('[data-tab], [data-action], [data-open-deal], [data-select-deal], [data-select-stage], [data-deal-mode], [data-career-filter], [data-toggle-role], [data-hiring-idx], [data-country-idx], [data-open-photo]');
     if (!btn) return;
 
@@ -1177,14 +1195,33 @@
       case 'go-career': navigateTo('career'); break;
       case 'go-about': navigateTo('about'); break;
       case 'toggle-theme': toggleTheme(); break;
-      case 'open-contact': openContactSheet(); break;
+      case 'open-contact':
+        openContactSheet();
+        if (window.CV_NOTIFY) window.CV_NOTIFY.trackAction('Opened Contact & Export Sheet', true);
+        break;
       case 'close-contact': closeContactSheet(); break;
-      case 'copy-email': copyText(DATA.profile.email, 'Email copied to clipboard'); break;
-      case 'copy-phone': copyText(DATA.profile.phoneDisplay, 'Phone number copied'); break;
-      case 'copy-question': copyText(DATA.leadership.screeningQuestion, 'Screening question copied'); break;
-      case 'download-vcard': downloadVCard(); break;
-      case 'share-profile': shareProfile(); break;
+      case 'copy-email':
+        copyText(DATA.profile.email, 'Email copied to clipboard');
+        if (window.CV_NOTIFY) window.CV_NOTIFY.trackAction('Copied Email', true);
+        break;
+      case 'copy-phone':
+        copyText(DATA.profile.phoneDisplay, 'Phone number copied');
+        if (window.CV_NOTIFY) window.CV_NOTIFY.trackAction('Copied Phone', true);
+        break;
+      case 'copy-question':
+        copyText(DATA.leadership.screeningQuestion, 'Screening question copied');
+        if (window.CV_NOTIFY) window.CV_NOTIFY.trackAction('Copied Screening Question', true);
+        break;
+      case 'download-vcard':
+        downloadVCard();
+        if (window.CV_NOTIFY) window.CV_NOTIFY.trackAction('Saved Contact Card (.vcf)', true);
+        break;
+      case 'share-profile':
+        shareProfile();
+        if (window.CV_NOTIFY) window.CV_NOTIFY.trackAction('Shared Profile Link', true);
+        break;
       case 'print-cv':
+        if (window.CV_NOTIFY) window.CV_NOTIFY.trackAction('Opened 1-Page Print / PDF CV', true);
         closeContactSheet();
         setTimeout(() => window.print(), 120);
         break;
@@ -1309,6 +1346,8 @@
     renderContactSheet();
     renderPrintCV();
     renderCurrentView();
+    if (window.CV_NOTIFY) window.CV_NOTIFY.trackView(state.tab);
+    trackCurrentDealState();
     registerServiceWorker();
   }
 
