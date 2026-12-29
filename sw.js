@@ -1,10 +1,11 @@
-const CACHE_NAME = 'alex-brain-cv-v2';
+const CACHE_NAME = 'alex-brain-cv-v3';
 const ASSETS = [
   './',
   './index.html',
   './manifest.webmanifest',
   './css/styles.css',
   './js/data.js',
+  './js/notify.js',
   './js/app.js',
   './assets/icons/icon.svg',
   './assets/icons/icon-192.png',
