@@ -130,6 +130,31 @@
     return `${base}/?${qs.toString()}`;
   }
 
+  const sendQueue = [];
+  let drainingQueue = false;
+  let lastSentAt = 0;
+  const MIN_SPACING_MS = 2500;
+
+  function drainQueue() {
+    if (drainingQueue || !sendQueue.length) return;
+    drainingQueue = true;
+    const waitMs = Math.max(0, MIN_SPACING_MS - (Date.now() - lastSentAt));
+    setTimeout(() => {
+      const next = sendQueue.shift();
+      if (next) {
+        lastSentAt = Date.now();
+        fetch(next.url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+          body: next.body,
+          keepalive: true
+        }).catch(() => {});
+      }
+      drainingQueue = false;
+      if (sendQueue.length) drainQueue();
+    }, waitMs);
+  }
+
   function sendNotification({ title, body, priority = 'default', tags = '', useBeacon = false }) {
     if (!canNotify()) return false;
     const url = buildUrl(title, priority, tags);
@@ -138,12 +163,8 @@
         const blob = new Blob([body], { type: 'text/plain;charset=UTF-8' });
         if (navigator.sendBeacon(url, blob)) return true;
       }
-      fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-        body,
-        keepalive: true
-      }).catch(() => {});
+      sendQueue.push({ url, body });
+      drainQueue();
       return true;
     } catch (e) {
       return false;
@@ -258,7 +279,7 @@
 
     sendNotification({
       title: `CV Summary · ${formatDuration(elapsedMs)} (${session.source})`,
-      priority: 'low',
+      priority: 'default',
       tags: 'bar_chart',
       body: lines.join('\n'),
       useBeacon: true
@@ -304,7 +325,7 @@
       const viewed = session.tabs.length ? session.tabs.join(', ') : 'Overview';
       sendNotification({
         title: `High Intent: ${actionLabel}`,
-        priority: 'high',
+        priority: 'default',
         tags: 'fire',
         body: [
           `Source: ${session.source} · ${session.timezone}`,
