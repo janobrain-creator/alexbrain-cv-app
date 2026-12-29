@@ -2,12 +2,11 @@
   'use strict';
 
   /* ========================================================================
-     ntfy.sh Configuration — Set your topic name below before uploading
+     Notification Relay Configuration (Cloudflare Worker -> ntfy.sh)
      ======================================================================== */
   const NTFY_CONFIG = {
     enabled: true,
-    server: 'https://ntfy.sh',
-    topic: 'alexbrain-cv-83540b38',
+    endpoint: 'https://alexbrain-notify.janobrain.workers.dev',
     visitDelayMs: 4000,
     minSummarySeconds: 12
   };
@@ -44,11 +43,7 @@
   }
 
   function isConfigured() {
-    return (
-      NTFY_CONFIG.enabled &&
-      Boolean(NTFY_CONFIG.topic) &&
-      NTFY_CONFIG.topic !== 'REPLACE-WITH-YOUR-NTFY-TOPIC'
-    );
+    return NTFY_CONFIG.enabled && Boolean(NTFY_CONFIG.endpoint);
   }
 
   function isIgnoredDevice() {
@@ -127,13 +122,12 @@
   }
 
   function buildUrl(title, priority, tags) {
-    const base = NTFY_CONFIG.server.replace(/\/+$/, '');
-    const topic = encodeURIComponent(NTFY_CONFIG.topic.trim());
+    const base = NTFY_CONFIG.endpoint.replace(/\/+$/, '');
     const qs = new URLSearchParams();
     if (title) qs.set('title', title);
     if (priority) qs.set('priority', priority);
     if (tags) qs.set('tags', tags);
-    return `${base}/${topic}?${qs.toString()}`;
+    return `${base}/?${qs.toString()}`;
   }
 
   function sendNotification({ title, body, priority = 'default', tags = '', useBeacon = false }) {
